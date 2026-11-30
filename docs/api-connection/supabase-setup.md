@@ -10,6 +10,10 @@
 > Deux projets séparés : le développement local, `develop` et `staging` (beta) utilisent
 > uniquement la base **dev**. Seule la branche `main` (production) parle à la base **prod**.
 > Détail : `docs/devops/environments.md`.
+>
+> Les vrais identifiants (`<ID_PROJET_DEV>`, `<ID_PROJET_PROD>`) figurent dans le tableau
+> en tête de `docs/devops/environments.md` (section « MISE A JOUR 2026-08-19 : dev et prod
+> sont 2 BASES SEPAREES »).
 
 ## Variables d'environnement
 

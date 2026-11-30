@@ -103,12 +103,15 @@ verifier HTTP 200 + en-tetes de securite (CSP, HSTS, X-Frame-Options).
 git tag prod-stable-vPRECEDENTE origin/main && git push origin prod-stable-vPRECEDENTE
 ```
 
-Si ce tag existe deja (pose a l'etape 8 de la release precedente), verifier qu'il
-pointe bien sur `origin/main` et ne pas le recreer :
+Si ce tag existe deja, verifier qu'il pointe bien sur `origin/main` et ne pas le
+recreer. Deux flux prevus posent un tag `prod-stable-*` sur `main` : l'etape 8 de la
+release precedente, et un hotfix (`hotfix/xxx` parti de `main`, cf. CLAUDE.md), qui
+pose lui aussi son tag `prod-stable-vX.Y.Z` une fois en prod. Le tag a verifier est
+donc celui de la derniere mise en prod, release ou hotfix.
 
 ```bash
 git fetch origin main --tags
-git rev-parse prod-stable-vPRECEDENTE^{commit}   # doit etre egal a :
+git rev-parse 'prod-stable-vPRECEDENTE^{commit}'   # doit etre egal a :
 git rev-parse origin/main
 ```
 
@@ -128,9 +131,11 @@ QA, `.claude/agents/lynx.md`), lance par la session principale. Lui transmettre 
 le diff `origin/main...staging`, les 2 release notes, le resultat des etapes 2 a 4
 (audit residus, build, tests, smoke test beta) et le point de retour de l'etape 5.
 
-On ne passe a l'etape 6 qu'avec un avis favorable du Lynx. S'il remonte un point
-bloquant : corriger sur `develop`, puis reprendre a l'etape 1. Cf. la regle de fusion
-de CLAUDE.md (fiche de decision, revue du Lynx, verifications au vert, oui de Nicolas).
+Cette revue est obligatoire : pas d'etape 6 sans elle. Les retours du Lynx marques
+« Bloquant » sont tries par Nicolas, qui decide pour chacun : corriger (sur `develop`,
+puis reprendre a l'etape 1) ou accepter le risque. On passe a l'etape 6 sur le oui
+explicite de Nicolas, une fois ce tri fait. Cf. la regle de fusion de CLAUDE.md (fiche
+de decision, revue du Lynx, verifications au vert, oui de Nicolas).
 
 ### 6. Merge prod : PR staging -> main, SQUASH
 
