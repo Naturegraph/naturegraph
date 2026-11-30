@@ -104,10 +104,33 @@ git tag prod-stable-vPRECEDENTE origin/main && git push origin prod-stable-vPREC
 ```
 
 Si ce tag existe deja (pose a l'etape 8 de la release precedente), verifier qu'il
-pointe bien sur `origin/main` et ne pas le recreer.
+pointe bien sur `origin/main` et ne pas le recreer :
+
+```bash
+git fetch origin main --tags
+git rev-parse prod-stable-vPRECEDENTE^{commit}   # doit etre egal a :
+git rev-parse origin/main
+```
+
+**Si le tag existe mais ne pointe pas sur `origin/main` : STOP.** Ne pas deplacer le
+tag, ne pas le supprimer, ne pas poursuivre la release. Signaler l'ecart a Nicolas
+(nom du tag, commit vise par le tag, commit de `origin/main`) et attendre sa decision.
+Un tag decale veut dire que le point de retour n'est plus fiable : soit `main` a bouge
+hors process, soit le tag a ete pose au mauvais endroit.
 
 Noter le deploiement Production Vercel actuel (cible de l'Instant Rollback).
 Cf. docs/devops/ROLLBACK_URGENCE.md.
+
+### 5 bis. Revue du Lynx (BLOQUANT)
+
+Avant d'ouvrir la PR `staging -> main`, faire relire la release par le Lynx (agent
+QA, `.claude/agents/lynx.md`), lance par la session principale. Lui transmettre :
+le diff `origin/main...staging`, les 2 release notes, le resultat des etapes 2 a 4
+(audit residus, build, tests, smoke test beta) et le point de retour de l'etape 5.
+
+On ne passe a l'etape 6 qu'avec un avis favorable du Lynx. S'il remonte un point
+bloquant : corriger sur `develop`, puis reprendre a l'etape 1. Cf. la regle de fusion
+de CLAUDE.md (fiche de decision, revue du Lynx, verifications au vert, oui de Nicolas).
 
 ### 6. Merge prod : PR staging -> main, SQUASH
 

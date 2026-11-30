@@ -2,18 +2,20 @@
 
 ## Projets
 
-| Env      | Project ref                                | Usage                                 | URL                                      |
-| -------- | ------------------------------------------ | ------------------------------------- | ---------------------------------------- |
-| **dev**  | `naturegraph-dev` (`hrxgduvworofnrjmgpcj`) | local + branche `develop` + `staging` | https://hrxgduvworofnrjmgpcj.supabase.co |
-| **prod** | `naturegraph-prod`                         | branche `main` uniquement             | (à provisionner)                         |
+| Env      | Project ref                                 | Usage                                 | URL                                      |
+| -------- | ------------------------------------------- | ------------------------------------- | ---------------------------------------- |
+| **dev**  | `naturegraph-dev` (`nkgdgxwejqqnqmwqwegy`)  | local + branche `develop` + `staging` | https://nkgdgxwejqqnqmwqwegy.supabase.co |
+| **prod** | `naturegraph-prod` (`hrxgduvworofnrjmgpcj`) | branche `main` uniquement             | https://hrxgduvworofnrjmgpcj.supabase.co |
 
-> Phase MVP : 1 seul projet partagé `dev`. Promotion vers `prod` quand on lance la beta publique.
+> Deux projets séparés : le développement local, `develop` et `staging` (beta) utilisent
+> uniquement la base **dev**. Seule la branche `main` (production) parle à la base **prod**.
+> Détail : `docs/devops/environments.md`.
 
 ## Variables d'environnement
 
 ```ini
-# .env.local (jamais commité)
-VITE_SUPABASE_URL=https://hrxgduvworofnrjmgpcj.supabase.co
+# .env.local (jamais commité) : toujours la base DEV en local
+VITE_SUPABASE_URL=https://nkgdgxwejqqnqmwqwegy.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_xxx   # publishable key (anon)
 ```
 
@@ -57,6 +59,8 @@ export const supabase = isSupabaseConfigured
 ## Génération des types
 
 ```bash
+# Lecture seule du schéma. hrxgduvworofnrjmgpcj = base PROD, référence par défaut du
+# contrôle de dérive (scripts/check-supabase-types-drift.mjs, SUPABASE_PROJECT_ID).
 npx supabase gen types typescript \
   --project-id hrxgduvworofnrjmgpcj \
   > src/types/supabase.ts
