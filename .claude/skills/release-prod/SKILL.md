@@ -126,7 +126,15 @@ est refuse par le repo, on ATTEND le vert puis on merge (jamais `--admin`).
 ### 8. Apres la release
 
 - Appliquer manuellement toute migration prod sur le projet PROD (si applicable).
-- Nouveau tag `prod-stable-vX.Y.Z` sur le main a jour (le point de retour "connu-bon").
+- Poser le nouveau tag `prod-stable-vX.Y.Z` sur le `main` a jour (point de retour
+  "connu-bon" pour la prochaine release) :
+  ```bash
+  git fetch origin main
+  git tag prod-stable-vX.Y.Z origin/main
+  git push origin prod-stable-vX.Y.Z
+  ```
+- Mettre a jour `docs/devops/ROLLBACK_URGENCE.md` (section 0) : version, SHA du
+  commit de release, date.
 - Nettoyer le worktree : `git worktree remove <scratchpad>/release-wt`.
 - `develop` conserve l'outillage dev-only (c'est voulu).
 
