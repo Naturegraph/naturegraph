@@ -99,8 +99,12 @@ verifier HTTP 200 + en-tetes de securite (CSP, HSTS, X-Frame-Options).
 ### 5. Rollback pret (AVANT le merge)
 
 ```bash
-git tag prod-stable-vX.Y.Z origin/main && git push origin prod-stable-vX.Y.Z
+# vPRECEDENTE = version actuellement en prod (celle que la release va remplacer)
+git tag prod-stable-vPRECEDENTE origin/main && git push origin prod-stable-vPRECEDENTE
 ```
+
+Si ce tag existe deja (pose a l'etape 8 de la release precedente), verifier qu'il
+pointe bien sur `origin/main` et ne pas le recreer.
 
 Noter le deploiement Production Vercel actuel (cible de l'Instant Rollback).
 Cf. docs/devops/ROLLBACK_URGENCE.md.
@@ -126,7 +130,18 @@ est refuse par le repo, on ATTEND le vert puis on merge (jamais `--admin`).
 ### 8. Apres la release
 
 - Appliquer manuellement toute migration prod sur le projet PROD (si applicable).
-- Nouveau tag `prod-stable-vX.Y.Z` sur le main a jour (le point de retour "connu-bon").
+- Poser le tag `prod-stable-vNOUVELLE` sur le `main` a jour (vNOUVELLE = version
+  qui vient d'etre releasee ; point de retour "connu-bon" pour la prochaine release) :
+  ```bash
+  git fetch origin main
+  git tag prod-stable-vNOUVELLE origin/main
+  git push origin prod-stable-vNOUVELLE
+  ```
+- Mettre a jour `docs/devops/ROLLBACK_URGENCE.md` :
+  - section 0 : version, SHA du commit de release, date ;
+  - les commandes figees sur l'ancienne version (aujourd'hui `v0.8.2` : tag en
+    section 0, rollback Vercel en section 1, `git reset --hard prod-stable-v...`
+    en section 2) passent a vNOUVELLE.
 - Nettoyer le worktree : `git worktree remove <scratchpad>/release-wt`.
 - `develop` conserve l'outillage dev-only (c'est voulu).
 
