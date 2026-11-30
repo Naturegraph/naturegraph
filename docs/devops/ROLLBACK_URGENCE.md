@@ -1,4 +1,4 @@
-# Rollback d'urgence — revenir à la prod stable après une release
+# Rollback d'urgence : revenir à la prod stable après une release
 
 > Pour les cas « on a releasé, ça bug pour les vrais users, il faut revenir MAINTENANT ».
 > Objectif : rétablir l'état stable en **quelques minutes**, sans paniquer.
@@ -24,7 +24,7 @@
 3. (Optionnel, ceinture+bretelles) Vérifier dans Supabase que le **PITR** est actif et
    noter l'heure du merge (pour pouvoir restaurer la DB à « juste avant » si besoin).
 
-## 1. Rollback CODE — le plus rapide (recommandé) : Vercel Instant Rollback
+## 1. Rollback CODE, le plus rapide (recommandé) : Vercel Instant Rollback
 
 C'est le levier le plus sûr et quasi instantané. **Ne touche pas la DB.**
 
@@ -34,18 +34,23 @@ C'est le levier le plus sûr et quasi instantané. **Ne touche pas la DB.**
 3. Menu `⋯` → **Promote to Production** (ou « Instant Rollback »).
 4. En ~30 s, `naturegraph.ca` re-sert l'ancien build. Vérifier le site + Sentry.
 
-> Pourquoi c'est sûr même avec la migration de cette release : elle est **additive**
-> (ajoute des colonnes, remplace des fonctions à l'identique). L'ancien code **ignore**
-> les nouvelles colonnes -> il tourne sans problème sur la DB « migrée ». Donc **pas
-> besoin de toucher la DB** pour un rollback de code.
+> Pourquoi c'est sûr tant que les migrations de la release sont **additives**
+> (ajout de colonnes, `CREATE OR REPLACE` de fonctions compatibles) : l'ancien code
+> **ignore** les nouvelles colonnes, il tourne donc sans problème sur la DB « migrée ».
+> **Pas besoin de toucher la DB** pour un rollback de code. Sinon, voir §3.
 
 ## 2. Rollback CODE via git (si on préfère repartir de main)
 
+Les releases arrivent sur `main` en **squash-merge** (1 commit « Release vX.Y.Z (#PR) »,
+cf. skill `release-prod`). Ce commit n'a qu'un parent : on le revert **sans** `-m 1`
+(l'option `-m` est réservée aux commits de merge et ferait échouer la commande ici).
+
 ```bash
 git fetch origin
-# Option A (propre) : revert du merge de release sur main
+# Option A (propre) : revert du commit de release (squash) sur main
 git checkout main && git pull origin main
-git revert -m 1 <SHA_du_merge_de_release>
+git log --oneline -5 origin/main          # repérer le SHA « Release vX.Y.Z (#PR) »
+git revert <SHA_du_commit_de_release>
 git push origin main            # Vercel redeploie l'ancien etat
 # Option B (radical, à éviter sauf nécessité) : forcer main sur la prod stable
 # git reset --hard prod-stable-v0.8.2 && git push --force-with-lease origin main
@@ -54,17 +59,21 @@ git push origin main            # Vercel redeploie l'ancien etat
 Vercel redéploie automatiquement sur push `main`. Un peu plus lent que l'Instant Rollback
 mais laisse un historique git propre (Option A).
 
-## 3. Rollback DB — normalement PAS nécessaire pour cette release
+## 3. Rollback DB : à évaluer release par release
 
-La release Lots 0-4 est du **code** + **1 migration additive idempotente**
-(`20260819100500_drift_reconciliation_parity.sql` : ajoute des colonnes + `CREATE OR REPLACE`
-de fonctions). Rien de destructif, rien qui casse l'ancien code.
+Avant de toucher la DB, regarder les migrations embarquées par la release fautive :
 
-**Donc : un rollback de code (§1 ou §2) suffit.** On **NE défait PAS** la migration
-(les colonnes ajoutées restent, inoffensives).
+```bash
+git diff --name-only <SHA_du_commit_de_release>~1 <SHA_du_commit_de_release> -- supabase/migrations/
+```
 
-Si un jour une release inclut une migration **destructive** (DROP colonne/table, changement
-de type, data backfill) et qu'il faut restaurer des données :
+**Cas courant : aucune migration, ou migrations additives et idempotentes** (ajout de
+colonnes, de tables, d'index, `CREATE OR REPLACE` de fonctions compatibles). La règle 6 du
+skill `release-prod` impose ce format. **Un rollback de code (§1 ou §2) suffit.** On **NE
+défait PAS** la migration : ce qu'elle a ajouté reste en base, inoffensif pour l'ancien code.
+
+**Cas rare : migration destructive** (DROP colonne/table, changement de type, backfill de
+données) et l'ancien code ne tourne plus sur la DB migrée, ou des données sont à restaurer :
 
 - Supabase Pro → **Point-in-Time Recovery** : restaurer la DB à un timestamp **juste avant**
   le merge (d'où l'intérêt de noter l'heure en §0.3). Procédure détaillée : `RESTAURATION_BACKUP.md`.

@@ -2,18 +2,24 @@
 
 ## Projets
 
-| Env      | Project ref                                | Usage                                 | URL                                      |
-| -------- | ------------------------------------------ | ------------------------------------- | ---------------------------------------- |
-| **dev**  | `naturegraph-dev` (`hrxgduvworofnrjmgpcj`) | local + branche `develop` + `staging` | https://hrxgduvworofnrjmgpcj.supabase.co |
-| **prod** | `naturegraph-prod`                         | branche `main` uniquement             | (à provisionner)                         |
+| Env      | Project ref                             | Usage                                 | URL                                  |
+| -------- | --------------------------------------- | ------------------------------------- | ------------------------------------ |
+| **dev**  | `naturegraph-dev` (`<ID_PROJET_DEV>`)   | local + branche `develop` + `staging` | https://<ID_PROJET_DEV>.supabase.co  |
+| **prod** | `naturegraph-prod` (`<ID_PROJET_PROD>`) | branche `main` uniquement             | https://<ID_PROJET_PROD>.supabase.co |
 
-> Phase MVP : 1 seul projet partagé `dev`. Promotion vers `prod` quand on lance la beta publique.
+> Deux projets séparés : le développement local, `develop` et `staging` (beta) utilisent
+> uniquement la base **dev**. Seule la branche `main` (production) parle à la base **prod**.
+> Détail : `docs/devops/environments.md`.
+>
+> Les vrais identifiants (`<ID_PROJET_DEV>`, `<ID_PROJET_PROD>`) figurent dans le tableau
+> en tête de `docs/devops/environments.md` (section « MISE A JOUR 2026-08-19 : dev et prod
+> sont 2 BASES SEPAREES »).
 
 ## Variables d'environnement
 
 ```ini
-# .env.local (jamais commité)
-VITE_SUPABASE_URL=https://hrxgduvworofnrjmgpcj.supabase.co
+# .env.local (jamais commité) : toujours la base DEV en local
+VITE_SUPABASE_URL=https://<ID_PROJET_DEV>.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_xxx   # publishable key (anon)
 ```
 
@@ -57,8 +63,10 @@ export const supabase = isSupabaseConfigured
 ## Génération des types
 
 ```bash
+# Lecture seule du schéma. <ID_PROJET_PROD> = base PROD, référence par défaut du
+# contrôle de dérive (scripts/check-supabase-types-drift.mjs, SUPABASE_PROJECT_ID).
 npx supabase gen types typescript \
-  --project-id hrxgduvworofnrjmgpcj \
+  --project-id <ID_PROJET_PROD> \
   > src/types/supabase.ts
 ```
 

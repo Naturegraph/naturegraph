@@ -103,11 +103,39 @@ verifier HTTP 200 + en-tetes de securite (CSP, HSTS, X-Frame-Options).
 git tag prod-stable-vPRECEDENTE origin/main && git push origin prod-stable-vPRECEDENTE
 ```
 
-Si ce tag existe deja (pose a l'etape 8 de la release precedente), verifier qu'il
-pointe bien sur `origin/main` et ne pas le recreer.
+Si ce tag existe deja, verifier qu'il pointe bien sur `origin/main` et ne pas le
+recreer. Deux flux prevus posent un tag `prod-stable-*` sur `main` : l'etape 8 de la
+release precedente, et un hotfix (`hotfix/xxx` parti de `main`, cf. CLAUDE.md), qui
+pose lui aussi son tag `prod-stable-vX.Y.Z` une fois en prod. Le tag a verifier est
+donc celui de la derniere mise en prod, release ou hotfix.
+
+```bash
+git fetch origin main --tags
+git rev-parse 'prod-stable-vPRECEDENTE^{commit}'   # doit etre egal a :
+git rev-parse origin/main
+```
+
+**Si le tag existe mais ne pointe pas sur `origin/main` : STOP.** Ne pas deplacer le
+tag, ne pas le supprimer, ne pas poursuivre la release. Signaler l'ecart a Nicolas
+(nom du tag, commit vise par le tag, commit de `origin/main`) et attendre sa decision.
+Un tag decale veut dire que le point de retour n'est plus fiable : soit `main` a bouge
+hors process, soit le tag a ete pose au mauvais endroit.
 
 Noter le deploiement Production Vercel actuel (cible de l'Instant Rollback).
 Cf. docs/devops/ROLLBACK_URGENCE.md.
+
+### 5 bis. Revue du Lynx (BLOQUANT)
+
+Avant d'ouvrir la PR `staging -> main`, faire relire la release par le Lynx (agent
+QA, `.claude/agents/lynx.md`), lance par la session principale. Lui transmettre :
+le diff `origin/main...staging`, les 2 release notes, le resultat des etapes 2 a 4
+(audit residus, build, tests, smoke test beta) et le point de retour de l'etape 5.
+
+Cette revue est obligatoire : pas d'etape 6 sans elle. Les retours du Lynx marques
+« Bloquant » sont tries par Nicolas, qui decide pour chacun : corriger (sur `develop`,
+puis reprendre a l'etape 1) ou accepter le risque. On passe a l'etape 6 sur le oui
+explicite de Nicolas, une fois ce tri fait. Cf. la regle de fusion de CLAUDE.md (fiche
+de decision, revue du Lynx, verifications au vert, oui de Nicolas).
 
 ### 6. Merge prod : PR staging -> main, SQUASH
 
