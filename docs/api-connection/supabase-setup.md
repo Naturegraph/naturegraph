@@ -2,10 +2,10 @@
 
 ## Projets
 
-| Env      | Project ref                                 | Usage                                 | URL                                      |
-| -------- | ------------------------------------------- | ------------------------------------- | ---------------------------------------- |
-| **dev**  | `naturegraph-dev` (`nkgdgxwejqqnqmwqwegy`)  | local + branche `develop` + `staging` | https://nkgdgxwejqqnqmwqwegy.supabase.co |
-| **prod** | `naturegraph-prod` (`hrxgduvworofnrjmgpcj`) | branche `main` uniquement             | https://hrxgduvworofnrjmgpcj.supabase.co |
+| Env      | Project ref                             | Usage                                 | URL                                  |
+| -------- | --------------------------------------- | ------------------------------------- | ------------------------------------ |
+| **dev**  | `naturegraph-dev` (`<ID_PROJET_DEV>`)   | local + branche `develop` + `staging` | https://<ID_PROJET_DEV>.supabase.co  |
+| **prod** | `naturegraph-prod` (`<ID_PROJET_PROD>`) | branche `main` uniquement             | https://<ID_PROJET_PROD>.supabase.co |
 
 > Deux projets séparés : le développement local, `develop` et `staging` (beta) utilisent
 > uniquement la base **dev**. Seule la branche `main` (production) parle à la base **prod**.
@@ -15,7 +15,7 @@
 
 ```ini
 # .env.local (jamais commité) : toujours la base DEV en local
-VITE_SUPABASE_URL=https://nkgdgxwejqqnqmwqwegy.supabase.co
+VITE_SUPABASE_URL=https://<ID_PROJET_DEV>.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_xxx   # publishable key (anon)
 ```
 
@@ -59,10 +59,10 @@ export const supabase = isSupabaseConfigured
 ## Génération des types
 
 ```bash
-# Lecture seule du schéma. hrxgduvworofnrjmgpcj = base PROD, référence par défaut du
+# Lecture seule du schéma. <ID_PROJET_PROD> = base PROD, référence par défaut du
 # contrôle de dérive (scripts/check-supabase-types-drift.mjs, SUPABASE_PROJECT_ID).
 npx supabase gen types typescript \
-  --project-id hrxgduvworofnrjmgpcj \
+  --project-id <ID_PROJET_PROD> \
   > src/types/supabase.ts
 ```
 
