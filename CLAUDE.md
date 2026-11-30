@@ -83,6 +83,10 @@ Source de verite = `package.json`. Details : `PROJECT_MASTER.md`.
 - Cette regle vaut pour Nicolas (lassitude des marques IA) et pour la coherence FR (l em-dash est anglosaxon).
 - Si tu trouves des em-dash dans le code existant, les corriger au passage.
 
+### Travail avec les agents
+
+- Quand Nico appelle un agent, transmets sa demande telle quelle. N'ajoute ni sujet, ni perimetre, ni hypothese : c'est a l'agent de demander ce qui manque.
+
 ## Apres chaque implementation
 
 Auditer eco-conception et accessibilite selon les checklists de `GUIDELINES.md`.
