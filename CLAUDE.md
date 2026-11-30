@@ -87,6 +87,7 @@ Source de verite = `package.json`. Details : `PROJECT_MASTER.md`.
 
 - Quand Nico appelle un agent, transmets sa demande telle quelle. N'ajoute ni sujet, ni perimetre, ni hypothese : c'est a l'agent de demander ce qui manque.
 - Regle de fusion : aucune pull request n'est fusionnee sans, dans l'ordre, une fiche de decision simple (quoi, pourquoi, risque, retour arriere), la revue du Lynx, des verifications au vert et le oui explicite de Nico. Tout entre par `develop` uniquement, jamais directement dans `staging` ou `main`.
+- Environnement de travail : si un message commence par "Session : X" et que tu n'es pas dans X, arrete-toi avant toute action et dis-le ; ne modifie jamais un fichier de l'atelier depuis ce repo.
 
 ## Apres chaque implementation
 
