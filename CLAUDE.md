@@ -86,8 +86,9 @@ Source de verite = `package.json`. Details : `PROJECT_MASTER.md`.
 ### Travail avec les agents
 
 - Quand Nico appelle un agent, transmets sa demande telle quelle. N'ajoute ni sujet, ni perimetre, ni hypothese : c'est a l'agent de demander ce qui manque.
-- Regle de fusion : aucune pull request n'est fusionnee sans, dans l'ordre, une fiche de decision simple (quoi, pourquoi, risque, retour arriere), la revue du Lynx, des verifications au vert et le oui explicite de Nico. Tout entre par `develop` uniquement, jamais directement dans `staging` ou `main`.
-- Environnement de travail : si un message commence par "Session : X" et que tu n'es pas dans X, arrete-toi avant toute action et dis-le ; ne modifie jamais un fichier de l'atelier depuis ce repo.
+- Regle de fusion : aucune pull request n'est fusionnee sans, dans l'ordre, une fiche de decision simple (quoi, pourquoi, risque, retour arriere), la revue du Lynx, des verifications au vert et le oui explicite de Nico. Tout nouveau travail entre par `develop`. Deux exceptions encadrees, qui demandent elles aussi la revue du Lynx et le oui de Nico : la promotion vers `staging` puis `main`, selon le skill `release-prod` ; le hotfix `hotfix/xxx` parti de `main` (cf. Strategie 3 environnements).
+- L'atelier : `../ClaudeTeamAgents`, l'atelier des agents. Il est distinct de ce repo, qui est le produit.
+- Environnement de travail : si un message commence par "Session : X" et que tu n'es pas dans X, arrete-toi avant toute action et dis-le. Valeurs de X : `produit` (ce repo) ou `atelier` (`../ClaudeTeamAgents`). Ne modifie jamais un fichier de l'atelier depuis ce repo.
 
 ## Apres chaque implementation
 
